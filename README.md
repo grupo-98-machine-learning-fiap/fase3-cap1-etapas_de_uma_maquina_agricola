@@ -11,7 +11,7 @@
 ## Nome do grupo: [Inserir Nome do Grupo]
 
 ## 👨‍🎓 Integrantes: 
-- <a href="https://www.linkedin.com/in/eduardovl/">Eduardo Venâncio Leite</a>
+- <a href="https://www.linkedin.com/in/eduardo-venancio/">Eduardo Venâncio Leite</a>
 - <a href="#">Nome do integrante 2</a>
 - <a href="#">Nome do integrante 3</a> 
 - <a href="#">Nome do integrante 4</a> 
