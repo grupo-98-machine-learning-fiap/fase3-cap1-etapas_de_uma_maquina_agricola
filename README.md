@@ -48,18 +48,30 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 ## 🔧 Como executar o código
 
-### 1. Banco de Dados (Obrigatório)
+### 1. API FastAPI / Oracle
+*   **Ambiente:** ative a virtualenv do projeto antes de iniciar a aplicação.
+*   **Local de execução:** rode o comando a partir da **raiz do repositório**, para que o pacote `src` seja encontrado corretamente.
+*   **Comando para iniciar a API:**
+
+```bash
+uvicorn src.api.main:app --reload
+```
+
+*   **O que esse comando faz:** inicia a aplicação FastAPI definida em `src/api/main.py` com recarregamento automático durante o desenvolvimento.
+*   **Acesso padrão:** após subir o servidor, a API fica disponível em `http://127.0.0.1:8000` e a documentação automática em `http://127.0.0.1:8000/docs`.
+
+### 2. Banco de Dados (Obrigatório)
 *   **Ferramenta:** Oracle SQL Developer.
 *   **Conexão:** Host `oracle.fiap.com.br`, Porta `1521`, SID `ORCL`.
 *   **Acesso:** Usuário (RM) e Senha (DDMMYY).
 *   **Procedimento:** Importar o CSV dos sensores via assistente de dados e validar com o comando `SELECT * FROM [NOME_TABELA];`.
 
-### 2. Dashboard Interativa (Ir Além)
+### 3. Dashboard Interativa (Ir Além)
 *   Navegue até a pasta `src`.
 *   Instale as bibliotecas: `pip install streamlit pandas matplotlib seaborn`.
 *   Inicie a aplicação: `streamlit run app.py`.
 
-### 3. Modelos de Machine Learning (Ir Além)
+### 4. Modelos de Machine Learning (Ir Além)
 *   Execute o notebook `ml_agronegocio.ipynb` na pasta `src`.
 *   O script realiza a análise exploratória (5 gráficos) e treina os modelos: **Decision Tree, Random Forest, KNN, SVM e Naive Bayes**.
 
