@@ -12,6 +12,7 @@
 #include <WebServer.h>
 #include <uri/UriBraces.h>
 #include <DHT.h>
+#include <HTTPClient.h>
 
 #define WIFI_SSID "Wokwi-GUEST"
 #define WIFI_PASSWORD ""
@@ -32,7 +33,7 @@
 #define NUTRIENTES_MIN  2
 
 #define DEBOUNCE_MS   50UL
-#define LEITURA_MS  2000UL
+#define LEITURA_MS  15000UL
 
 WebServer server(80);
 DHT dht(DHTPIN, DHTTYPE);
@@ -98,6 +99,8 @@ void sendHtml() {
   server.send(200, "text/html", response);
 }
 
+String serverName = "http://192.168.2.173:8000";
+
 void setup(void) {
   Serial.begin(115200);
 
@@ -155,16 +158,48 @@ void setup(void) {
   });
 
   server.begin();
-  Serial.println("HTTP server started (http://localhost:8180)");
+  Serial.println("HTTP server started");
 }
 
 void loop(void) {
   server.handleClient();
   atualizarBotoes();
 
-  static unsigned long tUltimo = 0;
-  if (millis() - tUltimo >= LEITURA_MS) {
-    tUltimo = millis();
+  static unsigned long tUltimoTelemetria = 0;
+  if (millis() - tUltimoTelemetria >= LEITURA_MS) {
+    tUltimoTelemetria = millis();
+
+    if (WiFi.status() == WL_CONNECTED) {
+      HTTPClient http;
+      http.begin(serverName + "/api/sensores/telemetria");
+      http.addHeader("Content-Type", "application/json");
+
+      String jsonData = "{";
+      jsonData += "\"temperatura\":" + String(dht.readTemperature(), 1) + ",";
+      jsonData += "\"umidade\":" + String(dht.readHumidity(), 1) + ",";
+      jsonData += "\"ph_solo\":" + String(adcParaPH(analogRead(LDR_PIN)), 2) + ",";
+      jsonData += "\"botao_n\":" + String(npk[0].ativo ? 1 : 0) + ",";
+      jsonData += "\"botao_p\":" + String(npk[1].ativo ? 1 : 0) + ",";
+      jsonData += "\"botao_k\":" + String(npk[2].ativo ? 1 : 0) + ",";
+      jsonData += "\"rele_bomba\":" + String(digitalRead(RELAY_PIN) == HIGH ? 1 : 0);
+      jsonData += "}";
+
+      int httpResponseCode = http.POST(jsonData);
+
+      if (httpResponseCode > 0) {
+        Serial.printf("[HTTP] POST... code: %d\n", httpResponseCode);
+        if (httpResponseCode == HTTP_CODE_OK) {
+          String payload = http.getString();
+          Serial.println(payload);
+        }
+      } else {
+        Serial.printf("[HTTP] POST... failed, error: %s\n", http.errorToString(httpResponseCode).c_str());
+      }
+      http.end();
+    } else {
+      Serial.println("Wi-Fi desconectado");
+    }
+
     cicloIrrigacao();
   }
   delay(2);

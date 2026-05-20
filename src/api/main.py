@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Optional
 from pydantic import BaseModel
 from fastapi import FastAPI, HTTPException
 from src.db.conection import connect, execute_query, print_results, get_cursor
@@ -10,7 +11,7 @@ app = FastAPI()
 load_dotenv()
 
 class TelemetryRegister(BaseModel):
-    data_hora: datetime
+    data_hora: Optional[datetime] = None
     temperatura: float
     umidade: float
     ph_solo: float
@@ -54,7 +55,7 @@ async def create_telemetry_register(telemetry_register: TelemetryRegister):
             botao_k,
             rele_bomba
         ) VALUES (
-            :data_hora,
+            CURRENT_TIMESTAMP,
             :temperatura,
             :umidade,
             :ph_solo,
@@ -65,7 +66,6 @@ async def create_telemetry_register(telemetry_register: TelemetryRegister):
         )
     """
     params = {
-        "data_hora": telemetry_register.data_hora,
         "temperatura": telemetry_register.temperatura,
         "umidade": telemetry_register.umidade,
         "ph_solo": telemetry_register.ph_solo,
