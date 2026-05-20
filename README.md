@@ -1,91 +1,91 @@
-# FIAP - Faculdade de Informática e Administração Paulista
+# Sistema de Monitoramento Agrícola IoT
 
-<p align="center">
-<a href= "https://www.fiap.com.br/"><img src="https://raw.githubusercontent.com/agodoi/template/main/assets/logo-fiap.png" alt="FIAP - Faculdade de Informática e Administração Paulista" border="0" width=40% height=40%></a>
-</p>
+Este projeto consiste em um sistema completo de telemetria para máquinas agrícolas, integrando sensores físicos (ESP32), banco de dados relacional (Oracle) e uma interface de visualização (Dashboard Web).
 
-<br>
+## 🚀 Estrutura do Projeto
 
-# FarmTech Solutions - Fase 3: Banco de Dados Estruturado e Inteligência de Dados
+*   `/src/api`: API em FastAPI que recebe os dados do ESP32 e gerencia a conexão com o Oracle.
+*   `/src/db`: Scripts de conexão e persistência de dados.
+*   `/src/esp32-http-server.ino`: Código C++ (Arduino/PlatformIO) para o ESP32.
+*   `/document`: Documentação complementar do projeto.
 
-## Nome do grupo: [Inserir Nome do Grupo]
+---
 
-## 👨‍🎓 Integrantes: 
-- <a href="https://www.linkedin.com/in/eduardo-venancio/">Eduardo Venâncio Leite</a>
-- <a href="#">Nome do integrante 2</a>
-- <a href="#">Nome do integrante 3</a> 
-- <a href="#">Nome do integrante 4</a> 
-- <a href="#">Nome do integrante 5</a>
+## 🛠️ Configuração e Execução
 
-## 👩‍🏫 Professores:
-### Tutor(a) 
-- <a href="#">Nome do Tutor</a>
-### Coordenador(a)
-- <a href="#">Nome do Coordenador</a>
+### 1. Requisitos Próvios
+*   Python 3.10+
+*   VS Code com extensões **PlatformIO** e **Python**
+*   Banco de Dados Oracle (Local ou Cloud)
+*   ESP32 (ou simulador Wokwi)
 
-
-## 📜 Descrição
-
-O **PBL (Project-Based Learning)** da startup **FarmTech Solutions** simula o desenvolvimento de uma consultoria em tecnologia para o agronegócio. Nesta **Fase 3**, o foco está na maturidade dos dados e na aplicação de Inteligência Artificial para otimização de máquinas agrícolas.
-
-Este repositório documenta a transição dos dados de sensores (Fase 2) para um ambiente de **Banco de Dados Relacional Oracle**. Além da carga e consulta SQL, o projeto integra o programa **Ir Além** com:
-1.  **Dashboard em Python (Streamlit):** Visualização interativa de umidade, pH e nutrientes.
-2.  **Machine Learning:** Comparação de 5 algoritmos (Decision Tree, Random Forest, KNN, SVM e Naive Bayes) para classificação de culturas ideais baseadas em solo e clima.
-
-
-## 📁 Estrutura de pastas
-
-Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
-
-- <b>.github</b>: Configurações de automação do repositório.
-- <b>assets</b>: Imagens do projeto e os **prints de tela** obrigatórios das consultas no Oracle SQL Developer.
-- <b>config</b>: Parâmetros de conexão e arquivos de ambiente.
-- <b>document</b>: Relatórios técnicos e documentação complementar.
-- <b>scripts</b>: Queries SQL utilizadas para criação de tabelas e consultas (`SELECT *`) no banco FIAP.
-- <b>src</b>: Código fonte, incluindo o `app.py` (Dashboard) e o Jupyter Notebook (`ml_agronegocio.ipynb`) com os modelos de IA.
-- <b>README.md</b>: Guia geral do projeto.
-
-
-## 🔧 Como executar o código
-
-### 1. API FastAPI / Oracle
-*   **Ambiente:** ative a virtualenv do projeto antes de iniciar a aplicação.
-*   **Local de execução:** rode o comando a partir da **raiz do repositório**, para que o pacote `src` seja encontrado corretamente.
-*   **Comando para iniciar a API:**
-
-```bash
-uvicorn src.api.main:app --reload
+### 2. Configuração do Banco de Dados
+Crie a tabela necessária no seu banco Oracle:
+```sql
+CREATE TABLE SENSORES (
+    id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    data_hora TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    temperatura NUMBER(5,2),
+    umidade NUMBER(5,2),
+    ph_solo NUMBER(5,2),
+    botao_n NUMBER(1),
+    botao_p NUMBER(1),
+    botao_k NUMBER(1),
+    rele_bomba NUMBER(1)
+);
 ```
 
-*   **O que esse comando faz:** inicia a aplicação FastAPI definida em `src/api/main.py` com recarregamento automático durante o desenvolvimento.
-*   **Acesso padrão:** após subir o servidor, a API fica disponível em `http://127.0.0.1:8000` e a documentação automática em `http://127.0.0.1:8000/docs`.
+### 3. Configuração do Backend (API)
+1.  Navegue até a pasta da API:
+    ```bash
+    cd src/api
+    ```
+2.  Crie um arquivo `.env` com suas credenciais:
+    ```env
+    USER_NAME=seu_usuario
+    PASSWORD=sua_senha
+    DSN=localhost:1521/xe
+    ```
+3.  Instale as dependências:
+    ```bash
+    pip install fastapi uvicorn oracledb python-dotenv
+    ```
+4.  Execute o servidor:
+    ```bash
+    uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    ```
+    *A API estará acessível em: `http://localhost:8000`*
 
-### 2. Banco de Dados (Obrigatório)
-*   **Ferramenta:** Oracle SQL Developer.
-*   **Conexão:** Host `oracle.fiap.com.br`, Porta `1521`, SID `ORCL`.
-*   **Acesso:** Usuário (RM) e Senha (DDMMYY).
-*   **Procedimento:** Importar o CSV dos sensores via assistente de dados e validar com o comando `SELECT * FROM [NOME_TABELA];`.
+### 4. Configuração do Firmware (ESP32)
+1.  Abra o projeto no **PlatformIO**.
+2.  No arquivo `src/esp32-http-server.ino`, verifique as configurações de rede:
+    ```cpp
+    #define WIFI_SSID "Wokwi-GUEST" // Ou seu SSID
+    #define WIFI_PASSWORD ""        // Ou sua senha
+    String serverName = "http://192.168.2.173:8000"; // IP do seu computador
+    ```
+3.  Compile e faça o upload:
+    *   Botão **Build** (✔) no PlatformIO.
+    *   Botão **Upload** (➡) no PlatformIO.
 
-### 3. Dashboard Interativa (Ir Além)
-*   Navegue até a pasta `src`.
-*   Instale as bibliotecas: `pip install streamlit pandas matplotlib seaborn`.
-*   Inicie a aplicação: `streamlit run app.py`.
+---
 
-### 4. Modelos de Machine Learning (Ir Além)
-*   Execute o notebook `ml_agronegocio.ipynb` na pasta `src`.
-*   O script realiza a análise exploratória (5 gráficos) e treina os modelos: **Decision Tree, Random Forest, KNN, SVM e Naive Bayes**.
+## 📊 Visualização dos Dados
 
+O projeto inclui uma dashboard integrada. Com a API rodando, acesse no seu navegador:
 
-## 🗃 Histórico de lançamentos
+🔗 **[http://192.168.2.173:8000/dashboard](http://192.168.2.173:8000/dashboard)**
 
-* 0.3.0 - 30/04/2026
-    * Fase 3: Conexão Oracle, Dashboard e Modelagem Preditiva.
-* 0.2.0 - XX/XX/202X
-    * Fase 2: Implementação IoT e coleta de dados brutos.
-* 0.1.0 - XX/XX/202X
-    * Fase 1: Planejamento inicial e análise meteorológica.
+### Funcionalidades da Dashboard:
+*   **Cards em Tempo Real:** Visualização imediata de Temp, Umidade e pH.
+*   **Status NPK:** Indicadores visuais dos botões de nutrientes.
+*   **Histórico:** Tabela com as últimas 15 leituras recuperadas do banco Oracle.
+*   **Auto-Refresh:** Atualização automática a cada 15 segundos.
 
+---
 
-## 📋 Licença
+## 📝 Endpoints da API
 
-<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1"><p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/"><a property="dct:title" rel="cc:attributionURL" href="https://github.com/agodoi/template">MODELO GIT FIAP</a> por <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://fiap.com.br">Fiap</a> está licenciado sobre <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">Attribution 4.0 International</a>.</p>
+*   `GET /dashboard`: Interface web de visualização.
+*   `GET /api/sensores/telemetria`: Retorna o histórico de dados em JSON.
+*   `POST /api/sensores/telemetria`: Recebe novos dados do ESP32.
