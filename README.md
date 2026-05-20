@@ -36,23 +36,19 @@ CREATE TABLE SENSORES (
 ```
 
 ### 3. Configuração do Backend (API)
-1.  Navegue até a pasta da API:
-    ```bash
-    cd src/api
-    ```
-2.  Crie um arquivo `.env` com suas credenciais:
+1.  Crie um arquivo `.env` na raiz do projeto com suas credenciais:
     ```env
     USER_NAME=seu_usuario
     PASSWORD=sua_senha
     DSN=localhost:1521/xe
     ```
-3.  Instale as dependências:
+2.  Instale as dependências:
     ```bash
     pip install fastapi uvicorn oracledb python-dotenv
     ```
-4.  Execute o servidor:
+3.  Execute o servidor a partir da raiz do projeto:
     ```bash
-    uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
     ```
     *A API estará acessível em: `http://localhost:8000`*
 
@@ -62,7 +58,7 @@ CREATE TABLE SENSORES (
     ```cpp
     #define WIFI_SSID "Wokwi-GUEST" // Ou seu SSID
     #define WIFI_PASSWORD ""        // Ou sua senha
-    String serverName = "http://192.168.2.173:8000"; // IP do seu computador
+    String serverName = "http://localhost:8000"; // IP do seu computador (ou localhost se usar simulador no mesmo PC)
     ```
 3.  Compile e faça o upload:
     *   Botão **Build** (✔) no PlatformIO.
@@ -74,7 +70,7 @@ CREATE TABLE SENSORES (
 
 O projeto inclui uma dashboard integrada. Com a API rodando, acesse no seu navegador:
 
-🔗 **[http://192.168.2.173:8000/dashboard](http://192.168.2.173:8000/dashboard)**
+🔗 **[http://localhost:8000/dashboard](http://localhost:8000/dashboard)**
 
 ### Funcionalidades da Dashboard:
 *   **Cards em Tempo Real:** Visualização imediata de Temp, Umidade e pH.
