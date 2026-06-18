@@ -1,0 +1,20 @@
+{
+  "target": "umidade",
+  "n_samples": 119,
+  "n_train": 95,
+  "n_test": 24,
+  "mae": 9.11944833618251,
+  "rmse": 15.883237908223302,
+  "r2": 0.39312868998700456,
+  "features": [
+    "temperatura",
+    "ph_solo",
+    "botao_n",
+    "botao_p",
+    "botao_k",
+    "rele_bomba",
+    "hora",
+    "minuto",
+    "dia_semana"
+  ]
+}
